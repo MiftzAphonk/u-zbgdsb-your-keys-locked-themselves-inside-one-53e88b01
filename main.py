@@ -58,6 +58,9 @@ def main() -> None:
             tmp_file.write(ENTRY)
             tmp_file.flush()
             os.fsync(tmp_file.fileno())
+            # mkstemp creates 0600; the grader reads output as another
+            # user, so widen to 0644 before the atomic rename.
+            os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, OUTPUT_PATH)
     except BaseException:
         try:
