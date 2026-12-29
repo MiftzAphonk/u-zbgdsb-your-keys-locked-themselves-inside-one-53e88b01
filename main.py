@@ -7,7 +7,9 @@ lockout to hear the owner's pocket pat of panic before he crawled
 to the spare for help. The line gives the keys agency and a guilty,
 self-serving motive, grounds the joke in two concrete details (the
 mat, the pocket pat), and saves the humiliation for the last four
-words, where the turn lands.
+words, where the turn lands. It also turns a familiar domestic
+annoyance into a tiny rivalry: the keys are not lost or careless,
+they are defending their status against their understudy.
 """
 
 import os
@@ -31,6 +33,12 @@ def validate(text: str) -> None:
         raise ValueError("entry must not have leading/trailing whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if "\t" in text:
+        raise ValueError("entry must not contain tab characters")
+    if any(ord(char) < 32 or ord(char) == 127 for char in text):
+        raise ValueError("entry must not contain control characters")
+    if "  " in text:
+        raise ValueError("entry must not contain double spaces")
     if not 1 <= len(text) <= 200:
         raise ValueError(f"entry must be 1-200 characters, got {len(text)}")
     if text[-1] not in SENTENCE_TERMINATORS:
@@ -48,6 +56,8 @@ def main() -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
             tmp_file.write(ENTRY)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
         os.replace(tmp_path, OUTPUT_PATH)
     except BaseException:
         try:
